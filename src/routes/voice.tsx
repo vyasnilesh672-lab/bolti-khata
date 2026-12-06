@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -86,6 +87,7 @@ function VoiceKhataPage() {
 
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const parseTimerRef = useRef<number | null>(null);
+  const confirmingRef = useRef(false);
 
   useEffect(() => {
     setSpeechSupported(getSpeechConstructor() !== null);
@@ -96,6 +98,12 @@ function VoiceKhataPage() {
   }, []);
 
   const triggerParse = (phrase: string, source: "voice-demo" | "typed-demo") => {
+    confirmingRef.current = false;
+    if (recognitionRef.current) {
+      recognitionRef.current.onend = null;
+      recognitionRef.current.stop();
+      recognitionRef.current = null;
+    }
     setParseError(null);
     setConfirmedEntry(null);
     setTranscript(phrase);
@@ -183,6 +191,7 @@ function VoiceKhataPage() {
   };
 
   const handleConfirm = () => {
+    if (confirmingRef.current || stage !== "review") return;
     const parsedAmt = Number(editAmount);
     if (!editCustomer.trim()) {
       setParseError("Customer name is required before recording.");
@@ -198,6 +207,7 @@ function VoiceKhataPage() {
     }
 
     setParseError(null);
+    confirmingRef.current = true;
     const entryPayload = {
       customerName: editCustomer.trim(),
       amount: Math.round(parsedAmt),
@@ -277,17 +287,17 @@ function VoiceKhataPage() {
                     { id: "hi-IN", label: "Hindi" },
                   ] as const
                 ).map((opt) => (
-                  <button
+                  <Button variant="ghost"
                     key={opt.id}
                     type="button"
                     onClick={() => setSpeechLang(opt.id)}
                     className={cn(
-                      "px-2 py-1 rounded-sm text-[11px] font-medium transition-colors cursor-pointer",
+                      "h-auto px-2 py-1 rounded-sm text-[11px] font-medium transition-colors cursor-pointer",
                       speechLang === opt.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
                     )}
                   >
                     {opt.label}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -305,19 +315,19 @@ function VoiceKhataPage() {
                     />
                   </>
                 )}
-                <button
+                <Button variant="ghost"
                   type="button"
                   onClick={handleMicToggle}
                   aria-label={stage === "listening" ? "Stop voice recording" : "Start voice recording"}
                   className={cn(
-                    "relative z-10 h-24 w-24 rounded-full flex items-center justify-center shadow-md transition-all cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                    "p-0 relative z-10 h-24 w-24 rounded-full flex items-center justify-center shadow-md transition-all cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                     stage === "listening"
                       ? "bg-coral text-coral-foreground"
                       : "bg-primary text-primary-foreground hover:bg-primary/92",
                   )}
                 >
                   {stage === "listening" ? <MicOff className="h-9 w-9" /> : <Mic className="h-9 w-9" />}
-                </button>
+                </Button>
               </div>
 
               {/* Live Waveform */}
@@ -388,23 +398,23 @@ function VoiceKhataPage() {
           {/* Clickable Demo Phrases */}
           <div className="khata-card p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-foreground">Reliable Live Demo Phrases</h2>
+              <h2 className="text-base font-semibold text-foreground">Sample Shop Phrases</h2>
               <span className="text-[11px] font-mono text-muted-foreground">Click to simulate voice</span>
             </div>
             <div className="grid grid-cols-1 gap-2">
               {SAMPLE_VOICE_PHRASES.map((sample) => (
-                <button
+                <Button variant="ghost"
                   key={sample.id}
                   type="button"
                   onClick={() => triggerParse(sample.phrase, "voice-demo")}
-                  className="w-full text-left rounded-md border border-border bg-background/75 hover:bg-teal-soft/60 hover:border-primary/40 px-3.5 py-2.5 transition-all active:scale-[0.99] cursor-pointer"
+                  className="h-auto block w-full text-left rounded-md border border-border bg-background/75 hover:bg-teal-soft/60 hover:border-primary/40 px-3.5 py-2.5 transition-all active:scale-[0.99] cursor-pointer"
                 >
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-col sm:flex-row sm:items-center items-start justify-between gap-2">
                     <span className="text-sm font-medium text-foreground">&ldquo;{sample.phrase}&rdquo;</span>
                     <span className="text-[11px] font-mono text-primary shrink-0">{sample.label}</span>
                   </div>
                   <p className="text-xs text-muted-foreground mt-0.5">{sample.gloss}</p>
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -412,6 +422,8 @@ function VoiceKhataPage() {
 
         {/* Right: Review Card / Confirmed Card */}
         <section className="lg:col-span-6">
+          <AnimatePresence mode="wait" initial={false}>
+          <motion.div key={stage === "review" || stage === "confirmed" ? stage : "empty"} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }} className="h-full">
           {stage === "review" && draft ? (
             <div className="khata-card khata-rule p-6 space-y-5 khata-rise" aria-live="polite">
               <div className="flex items-start justify-between gap-3 pb-4 border-b border-border">
@@ -468,7 +480,7 @@ function VoiceKhataPage() {
                 <div className="space-y-1.5">
                   <Label>Transaction Type</Label>
                   <div className="grid grid-cols-2 gap-2">
-                    <button
+                    <Button variant="ghost"
                       type="button"
                       onClick={() => setEditType("udhaar")}
                       className={cn(
@@ -479,8 +491,8 @@ function VoiceKhataPage() {
                       )}
                     >
                       Udhaar (Credit)
-                    </button>
-                    <button
+                    </Button>
+                    <Button variant="ghost"
                       type="button"
                       onClick={() => setEditType("jama")}
                       className={cn(
@@ -491,7 +503,7 @@ function VoiceKhataPage() {
                       )}
                     >
                       Jama (Paid)
-                    </button>
+                    </Button>
                   </div>
                 </div>
 
@@ -616,6 +628,8 @@ function VoiceKhataPage() {
               </p>
             </div>
           )}
+          </motion.div>
+          </AnimatePresence>
         </section>
       </div>
     </div>

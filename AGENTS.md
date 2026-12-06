@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Demo architecture
+- Keep all local ledger mutations in pure `khata-transactions` functions, with the provider owning persistence, so payment allocation and reminders cannot diverge across screens.
+- Derive outstanding balances from unpaid bill amounts; apply payments exactly once oldest-first unless a specific bill is selected, so ledger and reminder totals agree.
+- Animate navigation and transaction stages with Framer Motion inside a reduced-motion-aware provider, so transitions communicate progress without compromising accessibility.
+- Keep the sample date fixed and visibly labeled in this submission demo so repeatable seeded scenarios do not change between presentations.

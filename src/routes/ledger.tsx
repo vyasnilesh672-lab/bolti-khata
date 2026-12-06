@@ -118,7 +118,7 @@ function PaymentLedgerPage() {
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {(["all", "udhaar", "jama"] as const).map((t) => (
-            <button
+            <Button variant="ghost"
               key={t}
               type="button"
               onClick={() => setTypeFilter(t)}
@@ -130,11 +130,11 @@ function PaymentLedgerPage() {
               )}
             >
               {t === "all" ? "All types" : t === "udhaar" ? "Udhaar" : "Jama"}
-            </button>
+            </Button>
           ))}
           <span className="h-4 w-px bg-border mx-1 hidden sm:inline-block" />
           {(["all", "overdue", "pending", "promised", "paid"] as const).map((st) => (
-            <button
+            <Button variant="ghost"
               key={st}
               type="button"
               onClick={() => setStatusFilter(st)}
@@ -146,7 +146,7 @@ function PaymentLedgerPage() {
               )}
             >
               {st}
-            </button>
+            </Button>
           ))}
         </div>
       </section>

@@ -192,12 +192,22 @@ function titleCase(str: string): string {
 }
 
 export function parseVernacularPhrase(input: string): VoiceParseResult {
-  const cleaned = input.replace(/[₹,]/g, " ").replace(/\s+/g, " ").trim();
+  const nativeWords: Record<string, string> = {
+    "ને": "ne", "એ": "e", "જમા": "jama", "કર્યા": "karya", "ઉધાર": "udhaar", "બાકી": "baki",
+    "પેટી": "peti", "બોરી": "bori", "કિલો": "kg", "તેલ": "tel", "લસણ": "lasan", "રૂપિયા": "rupees",
+    "को": "ko", "ने": "ne", "जमा": "jama", "उधार": "udhaar", "बाकी": "baki", "दिया": "diya",
+    "बोरी": "bori", "पेटी": "peti", "किलो": "kg", "तेल": "tel", "गेहूं": "gehu", "रुपये": "rupees",
+  };
+  const cleaned = input.replace(/[૦-૯]/g, d => String(d.charCodeAt(0) - 0x0ae6))
+    .replace(/[०-९]/g, d => String(d.charCodeAt(0) - 0x0966))
+    .replace(/(\d),(?=\d)/g, "$1").replace(/₹/g, " ")
+    .replace(/[!?;:।]/g, " ").replace(/\s+/g, " ").trim();
+  const normalized = cleaned.split(" ").map(word => nativeWords[word] ?? word).join(" ");
   if (!cleaned) {
     return { ok: false, error: "Speak or enter a shop phrase first." };
   }
 
-  const lower = cleaned.toLowerCase();
+  const lower = normalized.toLowerCase();
   const signals: string[] = [];
 
   // Detect language flavor heuristically for demo transparency
@@ -209,8 +219,9 @@ export function parseVernacularPhrase(input: string): VoiceParseResult {
   }
 
   // Detect udhaar vs jama
-  const isJama = JAMA_KEYWORDS.some((kw) => lower.includes(kw));
-  const isUdhaar = UDHAAR_KEYWORDS.some((kw) => lower.includes(kw));
+  const hasKeyword = (kw: string) => (` ${lower} `).includes(` ${kw} `);
+  const isJama = JAMA_KEYWORDS.some(hasKeyword);
+  const isUdhaar = UDHAAR_KEYWORDS.some(hasKeyword);
   let type: EntryType = "udhaar";
   if (isJama && !isUdhaar) {
     type = "jama";
@@ -226,7 +237,7 @@ export function parseVernacularPhrase(input: string): VoiceParseResult {
   }
 
   // Extract numbers with context to distinguish quantity vs rupee amount
-  const tokens = cleaned.split(" ");
+  const tokens = normalized.split(" ");
   const numericIndices: { idx: number; val: number; isQty: boolean }[] = [];
 
   tokens.forEach((tok, idx) => {
@@ -240,12 +251,7 @@ export function parseVernacularPhrase(input: string): VoiceParseResult {
 
   // Amount is the non-quantity number (preferring the largest / last rupee figure)
   const amountCandidates = numericIndices.filter((n) => !n.isQty && n.val > 0);
-  const chosenAmount =
-    amountCandidates.length > 0
-      ? amountCandidates[amountCandidates.length - 1]
-      : numericIndices.length > 0
-        ? numericIndices[numericIndices.length - 1]
-        : undefined;
+  const chosenAmount = amountCandidates.at(-1);
 
   if (!chosenAmount || !Number.isFinite(chosenAmount.val) || chosenAmount.val <= 0) {
     return {
@@ -323,7 +329,7 @@ export function parseVernacularPhrase(input: string): VoiceParseResult {
       date,
       detectedLanguage,
       matchedSignals: signals,
-      rawPhrase: cleaned,
+      rawPhrase: input.trim(),
     },
   };
 }

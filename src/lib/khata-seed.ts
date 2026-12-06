@@ -28,6 +28,7 @@ export function createInitialKhataState(): KhataState {
     { id: "e-105", code: "KH-2405", customerId: "c-mahesh", customerName: "Maheshbhai Shah", type: "jama", amount: 1000, paidAmount: 1000, item: "Partial cash received", date: "2026-12-03", status: "paid", source: "seed", rawPhrase: "Maheshbhai 1000 cash jama", parsedLanguage: "Hindi / Hinglish" },
     { id: "e-106", code: "KH-2406", customerId: "c-kiran", customerName: "Kiranben Joshi", type: "udhaar", amount: 2200, paidAmount: 0, item: "30 kg toor dal + 10 kg khand", date: "2026-12-02", dueDate: "2026-12-05", status: "promised", source: "seed", rawPhrase: "Kiranben 30 kg toor dal 2200 baki", parsedLanguage: "Hinglish", commitmentNote: "Promised payment today evening" },
     { id: "e-107", code: "KH-2407", customerId: "c-kiran", customerName: "Kiranben Joshi", type: "jama", amount: 1450, paidAmount: 1450, item: "Earlier catering khata cleared", date: "2026-12-05", status: "paid", source: "seed", rawPhrase: "Kiranben paid 1450 cash", parsedLanguage: "Hinglish" },
+    { id: "e-109", code: "KH-2409", customerId: "c-kiran", customerName: "Kiranben Joshi", type: "udhaar", amount: 1450, paidAmount: 1450, item: "Earlier catering order (settled)", date: "2026-11-20", status: "paid", source: "seed", rawPhrase: "Kiranben catering order 1450 udhaar" },
     { id: "e-108", code: "KH-2408", customerId: "c-prakash", customerName: "Prakashbhai Gohil", type: "udhaar", amount: 2720, paidAmount: 0, item: "16 kg peeled garlic (chholelu lasan)", date: "2026-11-26", dueDate: "2026-12-02", status: "overdue", source: "seed", rawPhrase: "Prakashbhai ne 16 kg lasan 2720 udhaar", parsedLanguage: "Gujarati / Hinglish" },
   ];
 
@@ -163,7 +164,7 @@ export function computeCustomerSummaries(
       }
     }
 
-    const netUdhaar = Math.max(0, totalUdhaar - totalJama);
+    const netUdhaar = custEntries.filter(e => e.type === "udhaar").reduce((sum, e) => sum + Math.max(0, e.amount - e.paidAmount), 0);
 
     const activeReminder = reminders.find(
       (r) => r.customerId === customer.id && r.amountDue > 0 && r.replyStatus !== "paid",

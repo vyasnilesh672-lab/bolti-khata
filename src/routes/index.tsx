@@ -85,18 +85,19 @@ function OverviewPage() {
   return (
     <div className="space-y-6">
       {/* Masthead */}
-      <section className="khata-card khata-rule p-5 sm:p-6 khata-rise">
+      <section className="khata-rule py-6 border-b border-border khata-rise">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
           <div className="space-y-2 max-w-2xl">
             <p className="font-mono text-xs uppercase tracking-wider text-primary font-medium">
-              Homingo Hack Days Demo · {formatIndianDate(today)} · Sample Shop Data
+              Homingo Hack Days · Sample day: {formatIndianDate(today)}
             </p>
             <h1 className="text-3xl sm:text-4xl font-semibold text-foreground leading-tight">
-              Speak your shop khata, confirm in one tap.
+              Vernacular AI Khata
             </h1>
             <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
               A zero-typing, conversational ledger for local Indian vendors, powered by WhatsApp and voice AI.
             </p>
+            <p className="text-xs font-medium text-primary">Local demo · rule-based voice parsing · simulated WhatsApp</p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <Button asChild variant="coral" size="lg" className="gap-2">
@@ -161,7 +162,7 @@ function OverviewPage() {
       {/* Main Two-Column Content */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Recent Activity */}
-        <section className="lg:col-span-2 khata-card p-5 khata-rise" style={{ animationDelay: "180ms" }}>
+        <section className="lg:col-span-2 py-5 khata-rise" style={{ animationDelay: "180ms" }}>
           <div className="flex items-center justify-between gap-3 pb-4 border-b border-border">
             <div>
               <h2 className="text-xl font-semibold text-foreground">Recent Khata Activity</h2>
@@ -225,7 +226,7 @@ function OverviewPage() {
 
         {/* Right Rail: Due Reminders & Shop Insights */}
         <div className="space-y-6">
-          <section className="khata-card p-5 khata-rise" style={{ animationDelay: "220ms" }}>
+          <section className="py-5 khata-rise" style={{ animationDelay: "220ms" }}>
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-border">
               <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
                 <BellRing className="h-4 w-4 text-primary" />
@@ -265,7 +266,7 @@ function OverviewPage() {
             </Button>
           </section>
 
-          <section className="khata-card p-5 space-y-3 khata-rise" style={{ animationDelay: "260ms" }}>
+          <section className="py-5 border-t border-border space-y-3 khata-rise" style={{ animationDelay: "260ms" }}>
             <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-coral" />
               Shop Insights (Demo)

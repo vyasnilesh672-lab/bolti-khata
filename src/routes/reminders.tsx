@@ -99,7 +99,7 @@ function ReminderCenterPage() {
         {state.reminders.map((rem) => {
           const lang = getLang(rem);
           const settled = rem.amountDue === 0 || rem.replyStatus === "paid";
-          const defaultHalf = Math.max(100, Math.round(rem.amountDue / 2));
+          const defaultHalf = Math.max(1, Math.round(rem.amountDue / 2));
 
           return (
             <article key={rem.id} className="khata-card p-5 flex flex-col justify-between gap-4">
@@ -107,7 +107,7 @@ function ReminderCenterPage() {
                 {/* Card Header */}
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <h2 className="text-lg font-semibold text-foreground truncate">{rem.customerName}</h2>
                       {settled ? (
                         <span className="rounded-full bg-success-soft px-2 py-0.5 text-[11px] font-medium text-success">
@@ -145,7 +145,7 @@ function ReminderCenterPage() {
                 </div>
 
                 {/* Language Toggle */}
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[11px] font-mono text-muted-foreground uppercase">WhatsApp Preview (Demo)</span>
                   <div className="inline-flex rounded-md border border-border bg-background p-0.5">
                     {(
@@ -155,19 +155,19 @@ function ReminderCenterPage() {
                         { id: "en", label: "English" },
                       ] as const
                     ).map((opt) => (
-                      <button
+                      <Button variant="ghost"
                         key={opt.id}
                         type="button"
                         onClick={() => setLangMap((prev) => ({ ...prev, [rem.id]: opt.id }))}
                         className={cn(
-                          "px-2.5 py-1 rounded-sm text-xs font-medium transition-colors cursor-pointer",
+                          "h-auto px-2.5 py-1 rounded-sm text-xs font-medium transition-colors cursor-pointer",
                           lang === opt.id
                             ? "bg-primary text-primary-foreground"
                             : "text-muted-foreground hover:text-foreground",
                         )}
                       >
                         {opt.label}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 </div>

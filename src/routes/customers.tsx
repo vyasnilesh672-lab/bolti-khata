@@ -91,12 +91,12 @@ function CustomersPage() {
           {customerSummaries.map((item) => {
             const isSelected = selected?.customer.id === item.customer.id;
             return (
-              <button
+              <Button variant="ghost"
                 key={item.customer.id}
                 type="button"
                 onClick={() => setSelectedId(item.customer.id)}
                 className={cn(
-                  "w-full text-left khata-card p-4 transition-all cursor-pointer",
+                  "h-auto block whitespace-normal w-full text-left khata-card p-4 transition-all cursor-pointer",
                   isSelected
                     ? "border-primary ring-1 ring-primary/30 bg-card"
                     : "hover:border-primary/40",
@@ -139,7 +139,7 @@ function CustomersPage() {
                     {item.nextCommitment ?? "No open due"}
                   </span>
                 </div>
-              </button>
+              </Button>
             );
           })}
         </section>
@@ -174,7 +174,7 @@ function CustomersPage() {
               </div>
 
               {/* Balance Summary */}
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="rounded-md border border-border bg-background p-3">
                   <p className="text-[11px] text-muted-foreground">Open Udhaar</p>
                   <p className="font-mono text-lg font-semibold text-coral tabular-inr mt-0.5">

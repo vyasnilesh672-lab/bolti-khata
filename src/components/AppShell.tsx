@@ -11,6 +11,7 @@ import {
   Users,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
 
 import { DemoGuide } from "@/components/DemoGuide";
@@ -182,7 +183,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Main Content */}
       <main className="flex-1 min-w-0 pb-20 lg:pb-8">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7">{children}</div>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div key={pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.18 }}>
+              {children}
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </main>
 
       {/* Mobile Bottom Navigation */}
